@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Dependencies: modernc.org/sqlite 1.64.0, openheartbeat 0.3.1, golang.org/x/sys 0.51.0.
 - Release binaries are built with Go 1.27.5 (`toolchain` in go.mod), which fixes five standard library vulnerabilities reachable from uptimer (net/http, encoding/json: GO-2026-6859, GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052).
 
 ## 0.2.0 (2026-11-09)
