@@ -151,10 +151,20 @@ func (m *Monitor) CheckHeartbeats(ctx context.Context) {
 			continue
 		}
 		state := m.states[c.ID]
-		if state.Status == Down || state.LastSuccess.IsZero() && len(state.Runs) == 0 {
+		grace := c.Grace.Std()
+		if state.Status == Down {
+			// Already alerted: forget runs that will never finish, so they neither
+			// pile up nor bring the check down again right after it recovers.
+			for rid, started := range state.Runs {
+				if now.Sub(started) > grace {
+					delete(state.Runs, rid)
+				}
+			}
 			continue
 		}
-		grace := c.Grace.Std()
+		if state.LastSuccess.IsZero() && len(state.Runs) == 0 {
+			continue
+		}
 		for rid, started := range state.Runs {
 			if now.Sub(started) > grace {
 				delete(state.Runs, rid)

@@ -2,6 +2,7 @@ package monitor
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -151,5 +152,33 @@ func TestErrorLine(t *testing.T) {
 		if got := errorLine(body); got != want {
 			t.Errorf("errorLine(%q) = %q, want %q", body, got, want)
 		}
+	}
+}
+
+func TestHeartbeatRunsAbandonedWhileDown(t *testing.T) {
+	ctx := context.Background()
+	alerts := &sent{}
+	m, clk := heartbeatMonitor(t, openStore(t), alerts)
+	m.Heartbeat(ctx, "backup", Ping{Signal: ohp.ExitCode(1)})
+	// While the check is down, runs keep starting and crashing without a final signal.
+	for i := range 50 {
+		m.Heartbeat(ctx, "backup", Ping{Signal: ohp.Start, RunID: fmt.Sprintf("r%d", i)})
+		clk.advance(10 * time.Minute)
+		m.CheckHeartbeats(ctx)
+	}
+	if n := len(status(m).Runs); n > 7 {
+		t.Fatalf("%d abandoned runs kept while down", n)
+	}
+	// The job is fixed hours later: a run succeeds, and the check stays up.
+	clk.advance(2 * time.Hour)
+	m.CheckHeartbeats(ctx)
+	m.Heartbeat(ctx, "backup", Ping{Signal: ohp.Success, RunID: "fixed"})
+	clk.advance(10 * time.Second)
+	m.CheckHeartbeats(ctx)
+	if s := status(m); s.Status != Up {
+		t.Fatalf("an old abandoned run brought the check down again: %+v", s.Last)
+	}
+	if got := alerts.kinds(); len(got) != 2 || got[0] != notify.Down || got[1] != notify.Up {
+		t.Fatalf("alerts %v", got)
 	}
 }
