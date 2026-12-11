@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/AndreaAcanfora/openheartbeat/ohp"
 	"github.com/AndreaAcanfora/uptimer/internal/config"
@@ -152,6 +153,16 @@ func TestErrorLine(t *testing.T) {
 		if got := errorLine(body); got != want {
 			t.Errorf("errorLine(%q) = %q, want %q", body, got, want)
 		}
+	}
+}
+
+func TestFailureCauseTruncatesOnCharacters(t *testing.T) {
+	cause := failureCause(Ping{Signal: ohp.Fail, Body: "error: " + strings.Repeat("è", 300)})
+	if !utf8.ValidString(cause) {
+		t.Fatalf("invalid UTF-8: %q", cause)
+	}
+	if want := "the job reported a failure: error: " + strings.Repeat("è", 193) + "…"; cause != want {
+		t.Errorf("cause = %q", cause)
 	}
 }
 

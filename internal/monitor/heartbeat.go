@@ -70,8 +70,8 @@ func failureCause(p Ping) string {
 		cause = fmt.Sprintf("the job exited with status %d", code)
 	}
 	if line := errorLine(p.Body); line != "" {
-		if len(line) > 200 {
-			line = line[:200] + "…"
+		if r := []rune(line); len(r) > 200 {
+			line = string(r[:200]) + "…" // cut on a character, not inside one
 		}
 		cause += ": " + line
 	}
