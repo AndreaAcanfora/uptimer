@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-11)
 
 - Heartbeat failure causes taken from long output lines are cut on a character boundary instead of in the middle of a multi-byte character.
 - Heartbeat checks: runs that start and never finish while a check is down are dropped after the grace time. They piled up in memory, and once the job was fixed they brought the check down again with a stale "did not finish" alert.
