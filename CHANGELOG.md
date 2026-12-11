@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Release binaries are built with Go 1.27.5 (`toolchain` in go.mod), which fixes five standard library vulnerabilities reachable from uptimer (net/http, encoding/json: GO-2026-6859, GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052).
+
 ## 0.2.0 (2026-11-09)
 
 - Heartbeat checks (`type: heartbeat`, `period`, `grace`, `heartbeat_key`): jobs report with the Open Heartbeat Protocol at `/ping/<key>/<check id>`; down on a reported failure, a missed deadline or a run that does not finish. Conforms to OHP 0.2 (run IDs are UUIDs) and passes its conformance suite.
